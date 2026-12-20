@@ -1,0 +1,674 @@
+
+/* =====================================================
+   KAZA TEAM - MAINTENANCE ASSIST SYSTEM
+   ADVANCED INDUSTRIAL SCADA DASHBOARD
+   ===================================================== */
+
+/* ---------- ROOT SETTINGS ---------- */
+
+:root {
+    --bg: #061426;
+    --sidebar: #07182b;
+    --panel: #0d2037;
+    --panel-light: #122944;
+    --border: #1c3857;
+
+    --blue: #2588f5;
+    --blue-light: #56a8ff;
+    --green: #48c774;
+    --orange: #ffae28;
+    --red: #f04d5e;
+    --purple: #9c78ec;
+
+    --text: #e7f0fb;
+    --muted: #91a6bd;
+
+    --radius: 9px;
+    --shadow: 0 5px 20px rgba(0, 0, 0, .22);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 25px;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+}
+
+
+/* ---------- MAIN LAYOUT ---------- */
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 0 20px 20px;
+    margin-left: 200px;
+}
+
+
+/* ---------- SIDEBAR ---------- */
+
+.sidebar {
+    width: 200px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 12px;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 5px 25px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0875db, #39a5ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: 800;
+    color: white;
+    box-shadow: 0 0 18px rgba(37, 136, 245, .3);
+}
+
+.brand h2 {
+    color: #55aaff;
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+
+.brand p {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 24px;
+}
+
+.nav-link {
+    text-decoration: none;
+    color: #b9c9db;
+    padding: 12px 11px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: .25s;
+    border-left: 3px solid transparent;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #10477d;
+    color: white;
+    border-left-color: var(--blue-light);
+    box-shadow: 0 3px 12px rgba(0, 100, 220, .12);
+}
+
+.sidebar-status {
+    margin-top: auto;
+    padding: 12px 8px;
+    background: #102840;
+    border-radius: 7px;
+    color: #b8c9d9;
+    font-size: 12px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 7px;
+    box-shadow: 0 0 9px var(--green);
+}
+
+
+/* ---------- TOP HEADER ---------- */
+
+.topbar {
+    min-height: 76px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+    gap: 15px;
+}
+
+.topbar h1 {
+    font-size: 21px;
+    font-weight: 650;
+    letter-spacing: .3px;
+}
+
+.topbar p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.profile {
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: #c7d8e9;
+    font-size: 12px;
+}
+
+
+/* ---------- HERO SECTION ---------- */
+
+.hero-section {
+    min-height: 130px;
+    background:
+        linear-gradient(110deg, rgba(12, 58, 103, .95),
+        rgba(10, 31, 54, .96)),
+        var(--panel);
+
+    border: 1px solid #24517a;
+    border-radius: var(--radius);
+    padding: 27px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.hero-section::after {
+    content: "";
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border: 1px solid rgba(80, 166, 255, .14);
+    border-radius: 50%;
+    right: 45px;
+    top: -90px;
+    box-shadow:
+        0 0 0 25px rgba(80, 166, 255, .04),
+        0 0 0 50px rgba(80, 166, 255, .025);
+}
+
+.hero-section h2 {
+    font-size: 23px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-section p {
+    color: #a9c2db;
+    font-size: 13px;
+    max-width: 600px;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+}
+
+
+/* ---------- KPI STATISTICS ---------- */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #102944, #0a1c31);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 19px;
+    min-height: 115px;
+    position: relative;
+    overflow: hidden;
+    transition: .25s;
+    box-shadow: var(--shadow);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--blue);
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: rgba(37, 136, 245, .07);
+    right: -20px;
+    bottom: -25px;
+}
+
+.stat-card h3 {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+
+.stat-card h2 {
+    color: var(--blue-light);
+    font-size: 29px;
+    margin: 12px 0 5px;
+    font-weight: 700;
+}
+
+.stat-card p {
+    color: #829bb5;
+    font-size: 11px;
+}
+
+
+/* ---------- GENERAL PANELS ---------- */
+
+.panel {
+    background: linear-gradient(145deg, #0e2239, #0a1b30);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 25px;
+}
+
+.panel-heading {
+    min-height: 52px;
+    padding: 15px 19px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(23, 51, 79, .48);
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-heading h2 {
+    font-size: 14px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.panel-heading span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* ---------- MACHINE & SCHEDULE ROWS ---------- */
+
+.machine-list {
+    padding: 5px 18px;
+}
+
+.schedule-row {
+    min-height: 65px;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid rgba(46, 76, 108, .55);
+    transition: .2s;
+}
+
+.schedule-row:last-child {
+    border-bottom: none;
+}
+
+.schedule-row:hover {
+    background: rgba(40, 115, 180, .08);
+}
+
+.schedule-row h3 {
+    color: #e1ebf6;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.schedule-row p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* ---------- STATUS LABELS ---------- */
+
+.status-online,
+.status-warning,
+.schedule-row > span,
+.schedule-row strong {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.status-online {
+    color: #65df91;
+    background: rgba(55, 190, 104, .12);
+    border: 1px solid rgba(55, 190, 104, .25);
+}
+
+.status-warning {
+    color: #ffc15b;
+    background: rgba(255, 174, 40, .12);
+    border: 1px solid rgba(255, 174, 40, .25);
+}
+
+.schedule-row > span:not(.status-online):not(.status-warning) {
+    color: #83baff;
+    background: rgba(37, 136, 245, .1);
+}
+
+.schedule-row strong {
+    color: var(--green);
+    background: rgba(72, 199, 116, .1);
+}
+
+
+/* ---------- REPORTS CENTER ---------- */
+
+#reports > div:not(.panel-heading) {
+    padding: 20px;
+}
+
+#reports h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+#reports p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#reports .stats-grid {
+    margin-top: 20px;
+}
+
+#reports button {
+    border: 1px solid #277bd0;
+    border-radius: 6px;
+    color: white;
+    background: linear-gradient(135deg, #1169bc, #2189e9);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 12px 18px;
+    transition: .25s;
+}
+
+#reports button:hover {
+    background: #3199fa;
+    box-shadow: 0 0 15px rgba(37, 136, 245, .3);
+    transform: translateY(-2px);
+}
+
+
+/* ---------- FOOTER ---------- */
+
+.footer {
+    border-top: 1px solid var(--border);
+    padding: 18px 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #738ba5;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+
+/* ---------- SCROLLBAR ---------- */
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #07172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #244768;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #398bd0;
+}
+
+
+/* ---------- SELECTION ---------- */
+
+::selection {
+    background: #1675cb;
+    color: white;
+}
+
+
+/* ---------- RESPONSIVE TABLET ---------- */
+
+@media (max-width: 1100px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main-content {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .sidebar {
+        width: 180px;
+    }
+
+    .main-content {
+        margin-left: 180px;
+    }
+}
+
+
+/* ---------- RESPONSIVE MOBILE ---------- */
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 10px;
+    }
+
+    .dashboard-container {
+        display: block;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 0 12px 15px;
+    }
+
+    .brand {
+        padding: 5px 5px 12px;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        margin-top: 12px;
+        padding-bottom: 5px;
+    }
+
+    .nav-link {
+        white-space: nowrap;
+        padding: 10px;
+        font-size: 11px;
+    }
+
+    .sidebar-status {
+        margin-top: 10px;
+    }
+
+    .topbar {
+        min-height: 70px;
+    }
+
+    .topbar h1 {
+        font-size: 17px;
+    }
+
+    .profile {
+        font-size: 10px;
+    }
+
+    .hero-section {
+        padding: 20px;
+    }
+
+    .hero-section h2 {
+        font-size: 18px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .stat-card {
+        padding: 13px;
+        min-height: 100px;
+    }
+
+    .stat-card h2 {
+        font-size: 23px;
+    }
+
+    .panel-heading {
+        padding: 13px;
+    }
+
+    .schedule-row {
+        padding: 12px 9px;
+    }
+
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+
+/* ---------- SMALL MOBILE ---------- */
+
+@media (max-width: 380px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 15px 0;
+    }
+}
+
+
+/* ---------- PRINT / PDF ---------- */
+
+@media print {
+
+    body {
+        background: white !important;
+        color: black !important;
+    }
+
+    .sidebar {
+        display: none !important;
+    }
+
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .panel,
+    .stat-card,
+    .hero-section {
+        background: white !important;
+        color: black !important;
+        border: 1px solid #aaa !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .panel-heading,
+    .panel-heading h2,
+    .stat-card h2,
+    .stat-card h3,
+    .schedule-row h3,
+    .schedule-row p,
+    .hero-section h2,
+    .hero-section p {
+        color: black !important;
+    }
+
+    #reports button {
+        display: none !important;
+    }
+
+    .footer {
+        color: black !important;
+    }
+}

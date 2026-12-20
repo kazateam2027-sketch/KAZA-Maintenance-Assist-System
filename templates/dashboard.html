@@ -1,0 +1,1356 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>KAZA Team | Industrial SCADA System</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='dashboard.css') }}">
+
+<style>
+/* ADVANCED SCADA DASHBOARD */
+
+:root {
+    --scada-bg: #061426;
+    --scada-panel: #0d2036;
+    --scada-panel2: #102943;
+    --scada-border: #1c3854;
+    --scada-blue: #278af1;
+    --scada-green: #65c96e;
+    --scada-orange: #f6a623;
+    --scada-red: #ef4c59;
+    --scada-purple: #9b78e7;
+    --scada-text: #e7f0fb;
+    --scada-muted: #91a6bd;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: var(--scada-bg);
+    color: var(--scada-text);
+}
+
+.main-content {
+    padding: 0 16px 18px;
+}
+
+.scada-topbar {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 1px solid var(--scada-border);
+    margin-bottom: 14px;
+}
+
+.scada-heading h1 {
+    font-size: 21px;
+    margin: 0 0 5px;
+}
+
+.scada-heading p {
+    color: var(--scada-muted);
+    font-size: 11px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.header-info {
+    color: var(--scada-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.scada-icon-btn {
+    background: var(--scada-panel2);
+    color: white;
+    border: 1px solid var(--scada-border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    cursor: pointer;
+}
+
+.scada-icon-btn:hover {
+    background: #174b78;
+}
+
+.scada-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.scada-card {
+    min-width: 0;
+    background: linear-gradient(145deg,#102943,#0b1c30);
+    border: 1px solid var(--scada-border);
+    border-radius: 7px;
+    padding: 14px;
+    box-shadow: 0 5px 18px rgba(0,0,0,.16);
+}
+
+.kpi-label {
+    color: #a7bad0;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.kpi-value {
+    font-size: 25px;
+    font-weight: 750;
+    margin: 8px 0 5px;
+}
+
+.kpi-target {
+    color: var(--scada-muted);
+    font-size: 10px;
+}
+
+.kpi-blue { color: #54a4ff; }
+.kpi-green { color: #7bd56f; }
+.kpi-orange { color: #ffb52e; }
+.kpi-purple { color: #ad8df3; }
+.kpi-red { color: #ff626c; }
+
+.kpi-progress {
+    width: 100%;
+    height: 5px;
+    background: #253b52;
+    border-radius: 10px;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.kpi-progress span {
+    display: block;
+    height: 100%;
+    border-radius: 10px;
+}
+
+.scada-layout {
+    display: grid;
+    grid-template-columns: 1.55fr 1.15fr .85fr;
+    gap: 11px;
+    margin-bottom: 12px;
+}
+
+.scada-layout-bottom {
+    display: grid;
+    grid-template-columns: .9fr 1.2fr 1.35fr 1.35fr;
+    gap: 11px;
+    margin-bottom: 12px;
+}
+
+.scada-panel {
+    background: linear-gradient(145deg,#0e2239,#091a2e);
+    border: 1px solid var(--scada-border);
+    border-radius: 7px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.scada-panel-title {
+    padding: 13px 14px;
+    background: rgba(25,54,82,.55);
+    border-bottom: 1px solid var(--scada-border);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.scada-panel-title small {
+    color: var(--scada-muted);
+    font-size: 9px;
+    font-weight: 400;
+    text-transform: none;
+}
+
+.scada-panel-body {
+    padding: 13px;
+}
+
+.production-diagram {
+    width: 100%;
+    display: block;
+    min-height: 210px;
+}
+
+.machine-label {
+    font-size: 10px;
+    fill: #d8e6f5;
+}
+
+.machine-state {
+    font-size: 9px;
+    fill: #6ed477;
+}
+
+.diagram-legend {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    color: #c3d2e2;
+    font-size: 10px;
+    margin-top: 8px;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+.chart-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.chart-text {
+    fill: #9cb0c5;
+    font-size: 9px;
+}
+
+.chart-gridline {
+    stroke: #29435c;
+    stroke-width: 1;
+    opacity: .7;
+}
+
+.chart-line {
+    fill: none;
+    stroke: #348ff1;
+    stroke-width: 2.5;
+}
+
+.chart-target {
+    stroke: #f4ad31;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.donut-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    min-height: 210px;
+    flex-wrap: wrap;
+}
+
+.donut {
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    background: conic-gradient(
+        #71c85f 0 40%,
+        #f5a623 40% 68%,
+        #9a79e9 68% 100%
+    );
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut::after {
+    content: "";
+    position: absolute;
+    width: 88px;
+    height: 88px;
+    background: #0d2036;
+    border-radius: 50%;
+}
+
+.donut-center {
+    z-index: 1;
+    text-align: center;
+}
+
+.donut-center strong {
+    display: block;
+    font-size: 20px;
+}
+
+.donut-center span {
+    font-size: 9px;
+    color: var(--scada-muted);
+}
+
+.donut-legend {
+    display: grid;
+    gap: 12px;
+    font-size: 10px;
+    min-width: 100px;
+}
+
+.legend-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.summary-list {
+    display: grid;
+    gap: 0;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid #1c3854;
+    font-size: 10px;
+}
+
+.summary-item:last-child { border-bottom: 0; }
+
+.summary-item span:first-child {
+    color: #b5c7da;
+}
+
+.summary-item strong {
+    white-space: nowrap;
+}
+
+.scada-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+}
+
+.scada-table th {
+    color: #91a9c1;
+    font-weight: 500;
+    text-align: left;
+    padding: 10px 7px;
+    border-bottom: 1px solid var(--scada-border);
+    white-space: nowrap;
+}
+
+.scada-table td {
+    color: #d4e1ee;
+    padding: 11px 7px;
+    border-bottom: 1px solid rgba(39,65,91,.6);
+    white-space: nowrap;
+}
+
+.scada-table tr:last-child td {
+    border-bottom: none;
+}
+
+.table-status {
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.table-running { color: var(--scada-green); }
+.table-stopped { color: var(--scada-red); }
+.table-warning { color: var(--scada-orange); }
+
+.alarm-list {
+    display: grid;
+    gap: 9px;
+}
+
+.alarm-item {
+    display: grid;
+    grid-template-columns: 8px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--scada-border);
+    font-size: 10px;
+}
+
+.alarm-item:last-child { border-bottom: none; }
+
+.alarm-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.alarm-critical { background: var(--scada-red); }
+.alarm-high { background: var(--scada-orange); }
+.alarm-medium { background: #e6bd3e; }
+.alarm-low { background: var(--scada-blue); }
+
+.alarm-item small {
+    display: block;
+    color: var(--scada-muted);
+    margin-top: 4px;
+    font-size: 9px;
+}
+
+.alarm-level {
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.scada-footer {
+    text-align: center;
+    color: #728aa3;
+    font-size: 10px;
+    padding: 15px;
+    border-top: 1px solid var(--scada-border);
+}
+
+.scada-section {
+    scroll-margin-top: 20px;
+}
+
+.scada-sidebar-extra {
+    margin-top: 8px;
+}
+
+.scada-sidebar-extra a {
+    display: block;
+    text-decoration: none;
+    color: #b9c9db;
+    padding: 11px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.scada-sidebar-extra a:hover {
+    background: #10477d;
+    color: white;
+}
+
+.scada-button {
+    background: #1268b7;
+    color: white;
+    border: 1px solid #2a8ce6;
+    padding: 9px 13px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.scada-button:hover { background: #2188e2; }
+
+.report-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 14px;
+}
+
+@media(max-width:1250px) {
+    .scada-grid { grid-template-columns: repeat(3,1fr); }
+    .scada-layout { grid-template-columns: 1fr 1fr; }
+    .scada-layout-bottom { grid-template-columns: 1fr 1fr; }
+}
+
+@media(max-width:850px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+    .dashboard-container { display: block; }
+    .main-content { margin-left: 0; }
+    .sidebar-nav { flex-direction: row; overflow-x: auto; }
+    .sidebar-status { margin-top: 12px; }
+}
+
+@media(max-width:600px) {
+    .scada-grid { grid-template-columns: repeat(2,1fr); }
+    .scada-layout,
+    .scada-layout-bottom { grid-template-columns: 1fr; }
+    .scada-topbar { align-items: flex-start; flex-direction: column; padding: 14px 0; }
+    .header-actions { flex-wrap: wrap; }
+    .scada-table { font-size: 9px; }
+}
+
+@media print {
+    .sidebar, .header-actions, .report-actions { display: none !important; }
+    .main-content { margin: 0 !important; }
+    body { background: white !important; color: black !important; }
+    .scada-panel, .scada-card {
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">K</div>
+        <div>
+            <h2>KAZA TEAM</h2>
+            <p>INDUSTRIAL SYSTEMS</p>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-link active">⌂ Dashboard</a>
+        <a href="#production" class="nav-link">▣ SCADA Monitoring</a>
+        <a href="#equipment" class="nav-link">◉ Equipment Status</a>
+        <a href="#alarms" class="nav-link">⚠ Alarms</a>
+        <a href="#trends" class="nav-link">⌁ Trends</a>
+        <a href="#reports" class="nav-link">▤ Reports</a>
+        <a href="#maintenance" class="nav-link">⚙ Maintenance</a>
+    </nav>
+
+    <div class="scada-sidebar-extra">
+        <a href="#users">♙ Users</a>
+        <a href="#settings">⚙ System Settings</a>
+    </div>
+
+    <div class="sidebar-status">
+        <span class="status-dot"></span>
+        System Online
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <!-- HEADER -->
+    <header class="scada-topbar" id="dashboard">
+
+        <div class="scada-heading">
+            <h1>Factory Overview</h1>
+            <p>Maintenance Assist System | Industrial Monitoring</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="header-info">
+                <strong id="scada-date">20 December 2026</strong>
+                <br>
+                <span id="scada-clock">00:00:00</span>
+            </div>
+
+            <button class="scada-icon-btn" type="button"
+                    onclick="showSystemNotice()">
+                ♧ Alerts
+            </button>
+
+            <button class="scada-icon-btn" type="button"
+                    onclick="toggleFullscreen()">
+                ⛶ Fullscreen
+            </button>
+        </div>
+
+    </header>
+
+
+    <!-- KPI CARDS -->
+    <section class="scada-grid">
+
+        <div class="scada-card">
+            <div class="kpi-label">Overall OEE</div>
+            <div class="kpi-value kpi-blue">78.6%</div>
+            <div class="kpi-target">Target: 85.0%</div>
+            <div class="kpi-progress">
+                <span style="width:78.6%;background:#278af1;"></span>
+            </div>
+        </div>
+
+        <div class="scada-card">
+            <div class="kpi-label">Availability</div>
+            <div class="kpi-value kpi-green">85.4%</div>
+            <div class="kpi-target">Target: 90.0%</div>
+            <div class="kpi-progress">
+                <span style="width:85.4%;background:#65c96e;"></span>
+            </div>
+        </div>
+
+        <div class="scada-card">
+            <div class="kpi-label">Performance</div>
+            <div class="kpi-value kpi-orange">91.2%</div>
+            <div class="kpi-target">Target: 95.0%</div>
+            <div class="kpi-progress">
+                <span style="width:91.2%;background:#f6a623;"></span>
+            </div>
+        </div>
+
+        <div class="scada-card">
+            <div class="kpi-label">Quality</div>
+            <div class="kpi-value kpi-purple">96.1%</div>
+            <div class="kpi-target">Target: 98.0%</div>
+            <div class="kpi-progress">
+                <span style="width:96.1%;background:#9b78e7;"></span>
+            </div>
+        </div>
+
+        <div class="scada-card">
+            <div class="kpi-label">Running Time</div>
+            <div class="kpi-value kpi-blue">14h 32m</div>
+            <div class="kpi-target">Today</div>
+        </div>
+
+        <div class="scada-card">
+            <div class="kpi-label">Downtime</div>
+            <div class="kpi-value kpi-red">2h 18m</div>
+            <div class="kpi-target">Today</div>
+        </div>
+
+    </section>
+
+
+    <!-- FIRST ROW -->
+    <section class="scada-layout">
+
+        <!-- PRODUCTION LINE -->
+        <div class="scada-panel scada-section" id="production">
+
+            <div class="scada-panel-title">
+                Production Line Overview
+                <small>Machine Flow</small>
+            </div>
+
+            <div class="scada-panel-body">
+
+                <svg class="production-diagram"
+                     viewBox="0 0 620 245"
+                     role="img"
+                     aria-label="Illustrative production line diagram">
+
+                    <defs>
+                        <linearGradient id="tankGradient" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#d8e4ef"/>
+                            <stop offset=".5" stop-color="#718ba3"/>
+                            <stop offset="1" stop-color="#334d66"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- PIPELINES -->
+                    <path d="M75 135 H555" stroke="#3288e8"
+                          stroke-width="5" fill="none"/>
+                    <path d="M75 145 H555" stroke="#627b91"
+                          stroke-width="2" fill="none"/>
+
+                    <!-- CONVEYOR -->
+                    <rect x="35" y="155" width="535" height="15"
+                          rx="4" fill="#344c63"/>
+                    <path d="M40 162 H565" stroke="#9bb0c3"
+                          stroke-width="2" stroke-dasharray="7 5"/>
+
+                    <!-- TANK 1 -->
+                    <g>
+                        <text x="70" y="22" text-anchor="middle" class="machine-label">TANK 1</text>
+                        <text x="70" y="36" text-anchor="middle" class="machine-state">Running</text>
+                        <rect x="48" y="52" width="44" height="85" rx="16"
+                              fill="url(#tankGradient)" stroke="#b8c9d8"/>
+                        <ellipse cx="70" cy="54" rx="22" ry="7"
+                                 fill="#a7bdcf" stroke="#d5e2ec"/>
+                        <ellipse cx="70" cy="135" rx="17" ry="5"
+                                 fill="#667f94"/>
+                        <path d="M58 137 V151 M82 137 V151"
+                              stroke="#a6b7c6" stroke-width="3"/>
+                        <circle cx="70" cy="91" r="8"
+                                fill="#29465f" stroke="#b9cad9"/>
+                    </g>
+
+                    <!-- MIXER -->
+                    <g>
+                        <text x="190" y="22" text-anchor="middle" class="machine-label">MIXER</text>
+                        <text x="190" y="36" text-anchor="middle" class="machine-state">Running</text>
+                        <rect x="167" y="52" width="46" height="85" rx="17"
+                              fill="url(#tankGradient)" stroke="#b8c9d8"/>
+                        <ellipse cx="190" cy="54" rx="23" ry="7"
+                                 fill="#a7bdcf"/>
+                        <path d="M190 55 V112 M178 92 H202"
+                              stroke="#314b63" stroke-width="3"/>
+                        <path d="M175 137 V151 M205 137 V151"
+                              stroke="#a6b7c6" stroke-width="3"/>
+                    </g>
+
+                    <!-- HEATER -->
+                    <g>
+                        <text x="310" y="22" text-anchor="middle" class="machine-label">HEATER</text>
+                        <text x="310" y="36" text-anchor="middle" class="machine-state">Running</text>
+                        <rect x="288" y="52" width="44" height="85" rx="15"
+                              fill="url(#tankGradient)" stroke="#b8c9d8"/>
+                        <ellipse cx="310" cy="54" rx="22" ry="7"
+                                 fill="#a7bdcf"/>
+                        <path d="M300 100 Q310 82 320 100 Q310 117 300 100"
+                              stroke="#ffb52e" fill="none" stroke-width="2"/>
+                        <path d="M298 137 V151 M322 137 V151"
+                              stroke="#a6b7c6" stroke-width="3"/>
+                    </g>
+
+                    <!-- FILLER -->
+                    <g>
+                        <text x="430" y="22" text-anchor="middle" class="machine-label">FILLER</text>
+                        <text x="430" y="36" text-anchor="middle" class="machine-state">Running</text>
+                        <rect x="408" y="52" width="44" height="85" rx="15"
+                              fill="url(#tankGradient)" stroke="#b8c9d8"/>
+                        <ellipse cx="430" cy="54" rx="22" ry="7"
+                                 fill="#a7bdcf"/>
+                        <path d="M430 137 V151 M420 137 V151 M440 137 V151"
+                              stroke="#a6b7c6" stroke-width="3"/>
+                    </g>
+
+                    <!-- PACKER -->
+                    <g>
+                        <text x="545" y="22" text-anchor="middle" class="machine-label">PACKER</text>
+                        <text x="545" y="36" text-anchor="middle"
+                              style="font-size:9px;fill:#ff646d;">Stopped</text>
+                        <rect x="520" y="65" width="50" height="72" rx="8"
+                              fill="url(#tankGradient)" stroke="#b8c9d8"/>
+                        <rect x="530" y="48" width="30" height="18"
+                              rx="4" fill="#829caf"/>
+                        <path d="M532 137 V151 M558 137 V151"
+                              stroke="#a6b7c6" stroke-width="3"/>
+                    </g>
+
+                    <!-- FLOW CONNECTIONS -->
+                    <path d="M92 100 H120 V135 M213 100 H245 V135
+                             M332 100 H365 V135 M452 100 H480 V135"
+                          stroke="#65c96e" stroke-width="3"
+                          fill="none"/>
+
+                    <circle cx="120" cy="135" r="5" fill="#65c96e"/>
+                    <circle cx="245" cy="135" r="5" fill="#65c96e"/>
+                    <circle cx="365" cy="135" r="5" fill="#f6a623"/>
+                    <circle cx="480" cy="135" r="5" fill="#ef4c59"/>
+
+                    <text x="310" y="205" text-anchor="middle"
+                          class="machine-label">CONVEYOR SYSTEM</text>
+                    <text x="310" y="220" text-anchor="middle"
+                          class="machine-state">Illustrative production layout</text>
+
+                </svg>
+
+                <div class="diagram-legend">
+                    <span><i class="legend-dot" style="background:#65c96e;"></i>Running</span>
+                    <span><i class="legend-dot" style="background:#278af1;"></i>Idle</span>
+                    <span><i class="legend-dot" style="background:#f6a623;"></i>Fault</span>
+                    <span><i class="legend-dot" style="background:#ef4c59;"></i>Stopped</span>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- OEE TREND -->
+        <div class="scada-panel scada-section" id="trends">
+
+            <div class="scada-panel-title">
+                OEE Trend
+                <small>Last 24 Hours</small>
+            </div>
+
+            <div class="scada-panel-body">
+
+                <svg class="chart-svg" viewBox="0 0 400 235">
+
+                    <g class="chart-gridline">
+                        <path d="M38 25 H385 M38 65 H385 M38 105 H385 M38 145 H385 M38 185 H385"/>
+                    </g>
+
+                    <g class="chart-text">
+                        <text x="5" y="29">100</text>
+                        <text x="12" y="69">80</text>
+                        <text x="12" y="109">60</text>
+                        <text x="12" y="149">40</text>
+                        <text x="12" y="189">0</text>
+
+                        <text x="38" y="207">14:00</text>
+                        <text x="100" y="207">18:00</text>
+                        <text x="162" y="207">22:00</text>
+                        <text x="224" y="207">02:00</text>
+                        <text x="286" y="207">06:00</text>
+                        <text x="348" y="207">10:00</text>
+                    </g>
+
+                    <path d="M38 65 H385" class="chart-target"/>
+                    <text x="310" y="56" fill="#f6b83f" font-size="10">Target 85%</text>
+
+                    <polyline class="chart-line"
+                        points="38,75 52,95 66,88 80,105 94,86
+                        108,98 122,77 136,83 150,62 164,75
+                        178,93 192,106 206,97 220,116 234,104
+                        248,120 262,130 276,115 290,125 304,109
+                        318,98 332,85 346,91 360,74 374,68"/>
+
+                    <g fill="#53a4ff">
+                        <circle cx="38" cy="75" r="3"/>
+                        <circle cx="94" cy="86" r="3"/>
+                        <circle cx="150" cy="62" r="3"/>
+                        <circle cx="206" cy="97" r="3"/>
+                        <circle cx="262" cy="130" r="3"/>
+                        <circle cx="318" cy="98" r="3"/>
+                        <circle cx="374" cy="68" r="3"/>
+                    </g>
+
+                    <text x="8" y="12" class="chart-text">OEE %</text>
+
+                </svg>
+
+                <div class="diagram-legend">
+                    <span><i class="legend-dot" style="background:#278af1;"></i>OEE Performance</span>
+                    <span><i class="legend-dot" style="background:#f6a623;"></i>Target</span>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- OEE BREAKDOWN -->
+        <div class="scada-panel">
+
+            <div class="scada-panel-title">
+                OEE Breakdown
+                <small>Performance</small>
+            </div>
+
+            <div class="scada-panel-body">
+
+                <div class="donut-wrap">
+
+                    <div class="donut">
+                        <div class="donut-center">
+                            <strong>78.6%</strong>
+                            <span>OEE</span>
+                        </div>
+                    </div>
+
+                    <div class="donut-legend">
+                        <div class="legend-row">
+                            <span><i class="legend-dot" style="background:#71c85f;"></i>Availability</span>
+                            <strong>85.4%</strong>
+                        </div>
+
+                        <div class="legend-row">
+                            <span><i class="legend-dot" style="background:#f5a623;"></i>Performance</span>
+                            <strong>91.2%</strong>
+                        </div>
+
+                        <div class="legend-row">
+                            <span><i class="legend-dot" style="background:#9a79e9;"></i>Quality</span>
+                            <strong>96.1%</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- SECOND ROW -->
+    <section class="scada-layout-bottom">
+
+        <!-- PRODUCTION SUMMARY -->
+        <div class="scada-panel">
+
+            <div class="scada-panel-title">
+                Production Summary
+                <small>Today</small>
+            </div>
+
+            <div class="scada-panel-body">
+                <div class="summary-list">
+
+                    <div class="summary-item">
+                        <span>▣ Planned Production</span>
+                        <strong>10,000 kg</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>▤ Actual Production</span>
+                        <strong>8,230 kg</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>♧ Good Production</span>
+                        <strong class="kpi-green">7,910 kg</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>⚠ Reject Production</span>
+                        <strong class="kpi-red">320 kg</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>◎ Yield</span>
+                        <strong>96.1%</strong>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ALARM SUMMARY -->
+        <div class="scada-panel scada-section" id="alarms">
+
+            <div class="scada-panel-title">
+                Alarm Summary
+                <small>12 Total</small>
+            </div>
+
+            <div class="scada-panel-body">
+
+                <div class="donut-wrap">
+
+                    <div class="donut"
+                         style="background:conic-gradient(
+                         #ef4c59 0 16.67%,
+                         #f6a623 16.67% 50%,
+                         #e6bd3e 50% 75%,
+                         #278af1 75% 100%);">
+
+                        <div class="donut-center">
+                            <strong>12</strong>
+                            <span>Total Alarms</span>
+                        </div>
+                    </div>
+
+                    <div class="donut-legend">
+                        <div class="legend-row">
+                            <span><i class="legend-dot alarm-critical"></i>Critical</span>
+                            <strong>2</strong>
+                        </div>
+                        <div class="legend-row">
+                            <span><i class="legend-dot alarm-high"></i>High</span>
+                            <strong>4</strong>
+                        </div>
+                        <div class="legend-row">
+                            <span><i class="legend-dot alarm-medium"></i>Medium</span>
+                            <strong>3</strong>
+                        </div>
+                        <div class="legend-row">
+                            <span><i class="legend-dot alarm-low"></i>Low</span>
+                            <strong>3</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="scada-panel-title" style="margin:0 -13px;">
+                    Recent Alarms
+                </div>
+
+                <div class="alarm-list" style="padding-top:12px;">
+
+                    <div class="alarm-item">
+                        <i class="alarm-indicator alarm-high"></i>
+                        <div>Motor Overload<small>Mixer</small></div>
+                        <span class="alarm-level kpi-orange">HIGH</span>
+                    </div>
+
+                    <div class="alarm-item">
+                        <i class="alarm-indicator alarm-high"></i>
+                        <div>High Temperature<small>Heater</small></div>
+                        <span class="alarm-level kpi-orange">HIGH</span>
+                    </div>
+
+                    <div class="alarm-item">
+                        <i class="alarm-indicator alarm-medium"></i>
+                        <div>Low Pressure<small>Pump</small></div>
+                        <span class="alarm-level kpi-orange">MEDIUM</span>
+                    </div>
+
+                    <div class="alarm-item">
+                        <i class="alarm-indicator alarm-medium"></i>
+                        <div>Sensor Fault<small>Filler</small></div>
+                        <span class="alarm-level kpi-orange">MEDIUM</span>
+                    </div>
+
+                    <div class="alarm-item">
+                        <i class="alarm-indicator alarm-critical"></i>
+                        <div>Power Failure<small>Main Panel</small></div>
+                        <span class="alarm-level kpi-red">CRITICAL</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- EQUIPMENT STATUS -->
+        <div class="scada-panel scada-section" id="equipment">
+
+            <div class="scada-panel-title">
+                Equipment Status
+                <small>Current Status</small>
+            </div>
+
+            <div class="scada-panel-body" style="overflow-x:auto;">
+
+                <table class="scada-table">
+                    <thead>
+                        <tr>
+                            <th>Equipment</th>
+                            <th>Status</th>
+                            <th>Run Time</th>
+                            <th>Downtime</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Tank 1</td>
+                            <td class="table-status table-running">● Running</td>
+                            <td>14h 20m</td>
+                            <td>1h 10m</td>
+                        </tr>
+                        <tr>
+                            <td>Mixer</td>
+                            <td class="table-status table-running">● Running</td>
+                            <td>14h 05m</td>
+                            <td>1h 25m</td>
+                        </tr>
+                        <tr>
+                            <td>Heater</td>
+                            <td class="table-status table-running">● Running</td>
+                            <td>13h 50m</td>
+                            <td>1h 40m</td>
+                        </tr>
+                        <tr>
+                            <td>Filler</td>
+                            <td class="table-status table-running">● Running</td>
+                            <td>13h 45m</td>
+                            <td>1h 45m</td>
+                        </tr>
+                        <tr>
+                            <td>Packer</td>
+                            <td class="table-status table-stopped">● Stopped</td>
+                            <td>6h 10m</td>
+                            <td>9h 20m</td>
+                        </tr>
+                        <tr>
+                            <td>Pump</td>
+                            <td class="table-status table-running">● Running</td>
+                            <td>14h 15m</td>
+                            <td>1h 15m</td>
+                        </tr>
+                        <tr>
+                            <td>Conveyor</td>
+                            <td class="table-status table-running">● Running</td>
+                            <td>14h 30m</td>
+                            <td>1h 00m</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+
+        <!-- PRODUCTION TREND -->
+        <div class="scada-panel">
+
+            <div class="scada-panel-title">
+                Production Trend
+                <small>Last 7 Days</small>
+            </div>
+
+            <div class="scada-panel-body">
+
+                <svg class="chart-svg" viewBox="0 0 390 255">
+
+                    <g class="chart-gridline">
+                        <path d="M35 25 H370 M35 65 H370 M35 105 H370
+                                 M35 145 H370 M35 185 H370"/>
+                    </g>
+
+                    <g class="chart-text">
+                        <text x="3" y="29">12K</text>
+                        <text x="3" y="69">10K</text>
+                        <text x="9" y="109">8K</text>
+                        <text x="9" y="149">6K</text>
+                        <text x="9" y="189">0</text>
+
+                        <text x="33" y="207">20 May</text>
+                        <text x="82" y="207">21 May</text>
+                        <text x="131" y="207">22 May</text>
+                        <text x="180" y="207">23 May</text>
+                        <text x="229" y="207">24 May</text>
+                        <text x="278" y="207">25 May</text>
+                        <text x="327" y="207">26 May</text>
+                    </g>
+
+                    <g fill="#278af1">
+                        <rect x="43" y="103" width="13" height="82"/>
+                        <rect x="91" y="79" width="13" height="106"/>
+                        <rect x="139" y="64" width="13" height="121"/>
+                        <rect x="187" y="48" width="13" height="137"/>
+                        <rect x="235" y="105" width="13" height="80"/>
+                        <rect x="283" y="88" width="13" height="97"/>
+                        <rect x="331" y="66" width="13" height="119"/>
+                    </g>
+
+                    <g fill="#b7c6d6">
+                        <rect x="58" y="95" width="13" height="90"/>
+                        <rect x="106" y="72" width="13" height="113"/>
+                        <rect x="154" y="56" width="13" height="129"/>
+                        <rect x="202" y="45" width="13" height="140"/>
+                        <rect x="250" y="99" width="13" height="86"/>
+                        <rect x="298" y="82" width="13" height="103"/>
+                        <rect x="346" y="60" width="13" height="125"/>
+                    </g>
+
+                    <polyline points="49,65 97,53 145,68 193,42
+                                      241,46 289,54 337,66"
+                              fill="none" stroke="#f5a623"
+                              stroke-width="2.5"/>
+
+                    <g fill="#f5a623">
+                        <circle cx="49" cy="65" r="4"/>
+                        <circle cx="97" cy="53" r="4"/>
+                        <circle cx="145" cy="68" r="4"/>
+                        <circle cx="193" cy="42" r="4"/>
+                        <circle cx="241" cy="46" r="4"/>
+                        <circle cx="289" cy="54" r="4"/>
+                        <circle cx="337" cy="66" r="4"/>
+                    </g>
+
+                </svg>
+
+                <div class="diagram-legend">
+                    <span><i class="legend-dot" style="background:#278af1;"></i>Actual</span>
+                    <span><i class="legend-dot" style="background:#b7c6d6;"></i>Planned</span>
+                    <span><i class="legend-dot" style="background:#f5a623;"></i>OEE</span>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- MAINTENANCE -->
+    <section class="scada-panel scada-section"
+             id="maintenance" style="margin-bottom:12px;">
+
+        <div class="scada-panel-title">
+            Maintenance Schedule
+            <small>Upcoming Activities</small>
+        </div>
+
+        <div class="scada-panel-body">
+
+            <div class="schedule-row">
+                <div>
+                    <h3>Hydraulic System Inspection</h3>
+                    <p>Machine ID: MAC-003</p>
+                </div>
+                <span class="status-warning">SCHEDULED</span>
+            </div>
+
+            <div class="schedule-row">
+                <div>
+                    <h3>CNC Machine Servicing</h3>
+                    <p>Machine ID: MAC-002</p>
+                </div>
+                <span class="status-online">UPCOMING</span>
+            </div>
+
+            <div class="schedule-row">
+                <div>
+                    <h3>Cooling System Check</h3>
+                    <p>Machine ID: MAC-004</p>
+                </div>
+                <span class="status-online">SCHEDULED</span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- REPORTS -->
+    <section class="scada-panel scada-section"
+             id="reports" style="margin-bottom:12px;">
+
+        <div class="scada-panel-title">
+            Reports Center
+            <small>System Summary</small>
+        </div>
+
+        <div class="scada-panel-body">
+            <p style="color:#91a6bd;font-size:12px;line-height:1.7;">
+                Download the current demonstration equipment report
+                or print this dashboard as a PDF.
+            </p>
+        </div>
+
+        <div class="report-actions">
+            <button class="scada-button" onclick="downloadScadaCSV()">
+                Download CSV Report
+            </button>
+
+            <button class="scada-button" onclick="window.print()">
+                Print / Save PDF
+            </button>
+        </div>
+
+    </section>
+
+
+    <!-- PLACEHOLDER SECTIONS -->
+    <section class="scada-panel scada-section"
+             id="users" style="margin-bottom:12px;">
+        <div class="scada-panel-title">Users</div>
+        <div class="scada-panel-body">
+            <p style="color:#91a6bd;font-size:12px;">
+                User management module is not connected yet.
+            </p>
+        </div>
+    </section>
+
+    <section class="scada-panel scada-section"
+             id="settings" style="margin-bottom:12px;">
+        <div class="scada-panel-title">System Settings</div>
+        <div class="scada-panel-body">
+            <p style="color:#91a6bd;font-size:12px;">
+                System settings module is not connected yet.
+            </p>
+        </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="scada-footer">
+        © 2026 KAZA TEAM | Maintenance Assist System |
+        GCT Taxila - Mechatronics Department
+    </footer>
+
+</main>
+</div>
+
+
+<script>
+/* LIVE CLOCK */
+
+function updateScadaClock() {
+    const now = new Date();
+
+    const date = now.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+
+    const time = now.toLocaleTimeString("en-GB", {
+        hour12: false
+    });
+
+    document.getElementById("scada-date").textContent = date;
+    document.getElementById("scada-clock").textContent = time;
+}
+
+updateScadaClock();
+setInterval(updateScadaClock, 1000);
+
+
+/* FULLSCREEN */
+
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+    } else {
+        document.exitFullscreen?.();
+    }
+}
+
+
+/* NOTICE */
+
+function showSystemNotice() {
+    alert("KAZA Team: Please review the Alarms section for system notifications.");
+}
+
+
+/* CSV REPORT */
+
+function downloadScadaCSV() {
+
+    const rows = [
+        ["Equipment", "Machine ID", "Status", "Running Time", "Downtime"],
+        ["Tank 1", "MAC-001", "Running", "14h 20m", "1h 10m"],
+        ["Mixer", "MAC-002", "Running", "14h 05m", "1h 25m"],
+        ["Heater", "MAC-003", "Running", "13h 50m", "1h 40m"],
+        ["Filler", "MAC-004", "Running", "13h 45m", "1h 45m"],
+        ["Packer", "MAC-005", "Stopped", "6h 10m", "9h 20m"],
+        ["Pump", "MAC-006", "Running", "14h 15m", "1h 15m"],
+        ["Conveyor", "MAC-007", "Running", "14h 30m", "1h 00m"]
+    ];
+
+    const csv = rows.map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csv],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "KAZA_SCADA_Equipment_Report.csv";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+
+/* SIDEBAR NAVIGATION */
+
+document.querySelectorAll(".sidebar-nav a, .scada-sidebar-extra a")
+.forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        document.querySelectorAll(".sidebar-nav a")
+        .forEach(item => item.classList.remove("active"));
+
+        if (this.classList.contains("nav-link")) {
+            this.classList.add("active");
+        }
+
+    });
+
+});
+</script>
+
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+
+</body>
+</html>
